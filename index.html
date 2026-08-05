@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SSLG Adviser Portal</title>
+  <style>
+    :root {
+      --primary: #003366;
+      --primary-light: #eef4fa;
+      --bg: #fafafa;
+      --text: #222222;
+      --text-muted: #666666;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* LOGIN SCREEN STYLES */
+    #loginScreen {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+      background: #f1f5f9;
+    }
+
+    .login-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.5rem 2rem;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      text-align: center;
+    }
+
+    .login-card h2 {
+      font-size: 1.4rem;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .login-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .login-card .form-group {
+      text-align: left;
+      margin-bottom: 1rem;
+    }
+
+    .login-card label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .login-card input {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .login-card input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-login {
+      width: 100%;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 0.75rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+
+    .btn-login:hover { opacity: 0.9; }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    /* DASHBOARD LAYOUT */
+    #dashboardScreen {
+      display: none;
+      flex-direction: row;
+      min-height: 100vh;
+      padding-bottom: 5rem;
+    }
+
+    /* Sidebar */
+    aside {
+      width: 240px;
+      background: #ffffff;
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 1rem;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    aside .brand {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+      margin-bottom: 2rem;
+      padding-left: 0.5rem;
+    }
+    .nav-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      text-align: left;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      margin-bottom: 0.25rem;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { background: var(--bg); color: var(--text); }
+    .nav-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-logout {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 0.6rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: auto;
+    }
+    .btn-logout:hover {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      padding: 2.5rem;
+      max-width: 950px;
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 1.5rem;
+    }
+
+    /* Header Banner Preview */
+    .banner-preview-wrapper {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+      background-color: #eee;
+    }
+    .banner-preview-wrapper img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 2172 / 661;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Tab Panels */
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* Forms & Containers */
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--primary);
+    }
+    .btn-submit {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-submit:hover { opacity: 0.9; }
+
+    .toast {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      color: var(--success);
+      font-weight: 500;
+      display: none;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--bg);
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .avatar-sm {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #eee;
+    }
+    .action-btn-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .btn-edit {
+      background: transparent;
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-edit:hover { background: var(--primary); color: white; }
+    .btn-del {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-del:hover { background: var(--danger); color: white; }
+
+    /* Edit Candidate Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal-card {
+      background: white;
+      border-radius: 8px;
+      padding: 1.5rem;
+      width: 100%;
+      max-width: 480px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+    .modal-header h2 {
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-right: 0.5rem;
+    }
+
+    /* Fixed Full-Width White Footer */
+    .fixed-footer-left {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 10px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #333333;
+      z-index: 100;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+    }
+    .fixed-footer-left .footer-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+    .fixed-footer-left .line-1 {
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #222222;
+    }
+    .fixed-footer-left .line-2 {
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      color: #666666;
+    }
+
+    /* Mobile Responsive Layout Adjustments */
+    @media (max-width: 768px) {
+      #dashboardScreen { flex-direction: column; }
+      aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+      main { padding: 1.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SECTION -->
+  <div id="loginScreen">
+    <div class="login-card">
+      <h2>SSLG Portal Login</h2>
+      <p>Enter your credentials to manage the election portal.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUser">Username</label>
+          <input type="text" id="loginUser" placeholder="Enter username" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Password</label>
+          <input type="password" id="loginPass" placeholder="Enter password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn-login">Login</button>
+        <div id="loginError" class="error-msg">Invalid username or password.</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN DASHBOARD SECTION -->
+  <div id="dashboardScreen">
+    <aside>
+      <div>
+        <div class="brand">SSLG Adviser</div>
+        <button class="nav-btn active" onclick="switchTab('settingsView', this)">Header Settings</button>
+        <button class="nav-btn" onclick="switchTab('addView', this)">Add Candidate</button>
+        <button class="nav-btn" onclick="switchTab('listView', this)">Manage Candidates</button>
+      </div>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </aside>
+
+    <main>
+      <!-- TAB 1: HEADER SETTINGS -->
+      <section id="settingsView" class="view-panel active">
+        <h1>Header & Title Settings</h1>
+        
+        <div class="banner-preview-wrapper">
+          <img src="header.png" alt="Header Banner (2172x661)" onerror="this.src='https://via.placeholder.com/2172x661?text=Place+header.png+in+Project+Folder';">
+        </div>
+
+        <div class="card">
+          <form id="titleForm">
+            <div class="form-group">
+              <label for="electionTitle">Main Election Title</label>
+              <input type="text" id="electionTitle" required placeholder="e.g. Piddig National High School Result of SSLG ELECTION Voting">
+            </div>
+            <div class="form-group">
+              <label for="electionSubtitle">Header Subtitle</label>
+              <input type="text" id="electionSubtitle" required placeholder="e.g. Official Live Election Results">
+            </div>
+            <button type="submit" class="btn-submit">Save Settings</button>
+            <div id="settingsToast" class="toast">Changes saved successfully.</div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 2: ADD CANDIDATE -->
+      <section id="addView" class="view-panel">
+        <h1>Add Candidate</h1>
+        <div class="card">
+          <form id="candForm">
+            <div class="form-group">
+              <label for="candName">Full Name</label>
+              <input type="text" id="candName" required placeholder="e.g. Juan Dela Cruz">
+            </div>
+            <div class="form-group">
+              <label for="candPosition">Position</label>
+              <input type="text" id="candPosition" required placeholder="e.g. President, Secretary, Grade 11 Representative">
+            </div>
+            <div class="form-group">
+              <label for="candParty">Partylist</label>
+              <input type="text" id="candParty" required placeholder="e.g. Leadership Party">
+            </div>
+            <div class="form-group">
+              <label for="candVotes">Initial Vote Count</label>
+              <input type="number" id="candVotes" min="0" value="0" required placeholder="e.g. 0">
+            </div>
+            <div class="form-group">
+              <label for="candPhotoFile">Candidate Photo File</label>
+              <input type="file" id="candPhotoFile" accept="image/*">
+            </div>
+            <button type="submit" class="btn-submit">Add Candidate</button>
+            <div id="addToast" class="toast">Candidate added successfully.</div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 3: CANDIDATES LIST -->
+      <section id="listView" class="view-panel">
+        <h1>Candidates & Live Votes</h1>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Photo</th>
+                <th>Name</th>
+                <th>Position</th>
+                <th>Party</th>
+                <th>Votes</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr><td colspan="6" style="text-align:center; color:#888;">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- EDIT CANDIDATE MODAL -->
+  <div id="editModal" class="modal-overlay">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Edit Candidate</h2>
+        <button class="close-btn" onclick="closeEditModal()">&times;</button>
+      </div>
+      <form id="editForm">
+        <input type="hidden" id="editCandId">
+        <input type="hidden" id="editExistingPhoto">
+        <div class="form-group">
+          <label for="editName">Full Name</label>
+          <input type="text" id="editName" required>
+        </div>
+        <div class="form-group">
+          <label for="editPosition">Position</label>
+          <input type="text" id="editPosition" required placeholder="Type position name">
+        </div>
+        <div class="form-group">
+          <label for="editParty">Partylist</label>
+          <input type="text" id="editParty" required>
+        </div>
+        <div class="form-group">
+          <label for="editVotes">Vote Count</label>
+          <input type="number" id="editVotes" min="0" required>
+        </div>
+        <div class="form-group">
+          <label for="editPhotoFile">Replace Photo File (Optional)</label>
+          <input type="file" id="editPhotoFile" accept="image/*">
+        </div>
+        <div style="text-align: right; margin-top: 1.5rem;">
+          <button type="button" class="btn-secondary" onclick="closeEditModal()">Cancel</button>
+          <button type="submit" class="btn-submit">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FIXED FULL-WIDTH WHITE FOOTER -->
+  <footer class="fixed-footer-left">
+    <div class="footer-text">
+      <span class="line-1">WEBSITE CREATED BY CRIZTIAN DAVE A. LAZARO</span>
+      <span class="line-2">2026</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCG8iQlK2LeiwUkmfzF4I-_20DnRW-33jk",
+      authDomain: "pnhs-election-portal.firebaseapp.com",
+      databaseURL: "https://pnhs-election-portal-default-rtdb.firebaseio.com",
+      projectId: "pnhs-election-portal",
+      storageBucket: "pnhs-election-portal.firebasestorage.app",
+      messagingSenderId: "290654124306",
+      appId: "1:290654124306:web:f9ed890990e728b8a75bcb"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // LOGIN AUTHENTICATION
+    const AUTH_KEY = "adviser_logged_in";
+    const loginForm = document.getElementById("loginForm");
+    const loginScreen = document.getElementById("loginScreen");
+    const dashboardScreen = document.getElementById("dashboardScreen");
+    const loginError = document.getElementById("loginError");
+
+    function checkAuth() {
+      if (sessionStorage.getItem(AUTH_KEY) === "true") {
+        loginScreen.style.display = "none";
+        dashboardScreen.style.display = "flex";
+      } else {
+        loginScreen.style.display = "flex";
+        dashboardScreen.style.display = "none";
+      }
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = document.getElementById("loginUser").value.trim();
+      const p = document.getElementById("loginPass").value.trim();
+
+      if (u === "admin" && p === "electionpnhs@2026") {
+        sessionStorage.setItem(AUTH_KEY, "true");
+        loginError.style.display = "none";
+        checkAuth();
+      } else {
+        loginError.style.display = "block";
+      }
+    });
+
+    window.logout = function() {
+      sessionStorage.removeItem(AUTH_KEY);
+      checkAuth();
+    };
+
+    checkAuth();
+
+    // FIREBASE ADVISER LOGIC
+    const candidatesMap = {};
+
+    const fileToBase64 = (file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = (error) => reject(error);
+    });
+
+    const titleForm = document.getElementById("titleForm");
+    const electionTitleInput = document.getElementById("electionTitle");
+    const electionSubtitleInput = document.getElementById("electionSubtitle");
+    const settingsToast = document.getElementById("settingsToast");
+
+    onValue(ref(db, "settings"), (snapshot) => {
+      const data = snapshot.val();
+      if (data) {
+        if (data.title) electionTitleInput.value = data.title;
+        if (data.subtitle) electionSubtitleInput.value = data.subtitle;
+      }
+    });
+
+    titleForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      set(ref(db, "settings"), {
+        title: electionTitleInput.value.trim(),
+        subtitle: electionSubtitleInput.value.trim()
+      }).then(() => {
+        settingsToast.style.display = "block";
+        setTimeout(() => settingsToast.style.display = "none", 3000);
+      });
+    });
+
+    const candForm = document.getElementById("candForm");
+    const addToast = document.getElementById("addToast");
+
+    candForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("candPhotoFile");
+      let photoBase64 = "https://via.placeholder.com/90";
+
+      if (fileInput.files && fileInput.files[0]) {
+        try {
+          photoBase64 = await fileToBase64(fileInput.files[0]);
+        } catch (err) {
+          alert("Error reading file.");
+          return;
+        }
+      }
+
+      const initialVotes = parseInt(document.getElementById("candVotes").value, 10) || 0;
+
+      const newRef = push(ref(db, "candidates"));
+      set(newRef, {
+        name: document.getElementById("candName").value.trim(),
+        position: document.getElementById("candPosition").value.trim(),
+        partylist: document.getElementById("candParty").value.trim(),
+        photo: photoBase64,
+        votes: initialVotes
+      }).then(() => {
+        addToast.style.display = "block";
+        candForm.reset();
+        document.getElementById("candVotes").value = "0";
+        setTimeout(() => addToast.style.display = "none", 3000);
+      });
+    });
+
+    const tableBody = document.getElementById("tableBody");
+    onValue(ref(db, "candidates"), (snapshot) => {
+      tableBody.innerHTML = "";
+      const data = snapshot.val();
+      if (!data) {
+        tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#888;">No candidates added.</td></tr>';
+        return;
+      }
+      
+      Object.keys(data).forEach((id) => {
+        const c = data[id];
+        candidatesMap[id] = c;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><img src="${c.photo || 'https://via.placeholder.com/36'}" class="avatar-sm"></td>
+          <td><b>${escapeHtml(c.name)}</b></td>
+          <td>${escapeHtml(c.position)}</td>
+          <td>${escapeHtml(c.partylist)}</td>
+          <td><b>${c.votes || 0}</b></td>
+          <td>
+            <div class="action-btn-group">
+              <button class="btn-edit" onclick="openEditModal('${id}')">Edit</button>
+              <button class="btn-del" onclick="deleteCand('${id}')">Remove</button>
+            </div>
+          </td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    });
+
+    const editModal = document.getElementById("editModal");
+    const editForm = document.getElementById("editForm");
+
+    window.openEditModal = function(id) {
+      const candidate = candidatesMap[id];
+      if (!candidate) return;
+
+      document.getElementById("editCandId").value = id;
+      document.getElementById("editName").value = candidate.name || "";
+      document.getElementById("editPosition").value = candidate.position || "";
+      document.getElementById("editParty").value = candidate.partylist || "";
+      document.getElementById("editVotes").value = candidate.votes || 0;
+      document.getElementById("editExistingPhoto").value = candidate.photo || "";
+      document.getElementById("editPhotoFile").value = "";
+
+      editModal.classList.add("active");
+    };
+
+    window.closeEditModal = function() {
+      editModal.classList.remove("active");
+    };
+
+    editForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editCandId").value;
+      const fileInput = document.getElementById("editPhotoFile");
+      let photoBase64 = document.getElementById("editExistingPhoto").value;
+
+      if (fileInput.files && fileInput.files[0]) {
+        try {
+          photoBase64 = await fileToBase64(fileInput.files[0]);
+        } catch (err) {
+          alert("Error reading photo file.");
+          return;
+        }
+      }
+
+      const updatedVotes = parseInt(document.getElementById("editVotes").value, 10) || 0;
+
+      update(ref(db, `candidates/${id}`), {
+        name: document.getElementById("editName").value.trim(),
+        position: document.getElementById("editPosition").value.trim(),
+        partylist: document.getElementById("editParty").value.trim(),
+        votes: updatedVotes,
+        photo: photoBase64
+      }).then(() => {
+        closeEditModal();
+      });
+    });
+
+    window.deleteCand = function(id) {
+      if (confirm("Are you sure you want to remove this candidate?")) {
+        remove(ref(db, `candidates/${id}`));
+      }
+    };
+
+    window.switchTab = function(tabId, btn) {
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    };
+
+    function escapeHtml(str) {
+      return str ? str.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m])) : '';
+    }
+  </script>
+</body>
+</html>
