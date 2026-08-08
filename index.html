@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SSLG Adviser Portal</title>
+  <!-- EmailJS SDK -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
   <style>
     :root {
       --primary: #003366;
@@ -78,9 +80,7 @@
       outline: none;
     }
 
-    .login-card input:focus {
-      border-color: var(--primary);
-    }
+    .login-card input:focus { border-color: var(--primary); }
 
     .btn-login {
       width: 100%;
@@ -112,7 +112,6 @@
       padding-bottom: 5rem;
     }
 
-    /* Sidebar */
     aside {
       width: 240px;
       background: #ffffff;
@@ -162,16 +161,12 @@
       cursor: pointer;
       margin-top: auto;
     }
-    .btn-logout:hover {
-      background: var(--danger);
-      color: #ffffff;
-    }
+    .btn-logout:hover { background: var(--danger); color: #ffffff; }
 
-    /* Main Content */
     main {
       flex: 1;
       padding: 2.5rem;
-      max-width: 950px;
+      max-width: 1000px;
     }
     h1 {
       font-size: 1.5rem;
@@ -180,7 +175,6 @@
       margin-bottom: 1.5rem;
     }
 
-    /* Header Banner Preview */
     .banner-preview-wrapper {
       width: 100%;
       overflow: hidden;
@@ -197,11 +191,9 @@
       display: block;
     }
 
-    /* Tab Panels */
     .view-panel { display: none; }
     .view-panel.active { display: block; }
 
-    /* Forms & Containers */
     .card {
       background: #ffffff;
       border: 1px solid var(--border);
@@ -209,9 +201,7 @@
       padding: 1.5rem;
       margin-bottom: 1.5rem;
     }
-    .form-group {
-      margin-bottom: 1rem;
-    }
+    .form-group { margin-bottom: 1rem; }
     .form-group label {
       display: block;
       font-size: 0.85rem;
@@ -228,9 +218,21 @@
       outline: none;
       transition: border-color 0.15s ease;
     }
-    .form-group input:focus, .form-group select:focus {
-      border-color: var(--primary);
+    .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+
+    /* SEARCH BAR STYLING */
+    .search-box {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      outline: none;
+      margin-bottom: 1rem;
+      transition: border-color 0.15s ease;
     }
+    .search-box:focus { border-color: var(--primary); }
+    
     .btn-submit {
       background: var(--primary);
       color: #ffffff;
@@ -243,6 +245,18 @@
     }
     .btn-submit:hover { opacity: 0.9; }
 
+    .btn-print {
+      background: #475569;
+      color: #ffffff;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-print:hover { opacity: 0.9; }
+
     .toast {
       margin-top: 1rem;
       font-size: 0.85rem;
@@ -251,7 +265,6 @@
       display: none;
     }
 
-    /* Table */
     table {
       width: 100%;
       border-collapse: collapse;
@@ -278,10 +291,7 @@
       object-fit: cover;
       background: #eee;
     }
-    .action-btn-group {
-      display: flex;
-      gap: 0.5rem;
-    }
+    .action-btn-group { display: flex; gap: 0.5rem; }
     .btn-edit {
       background: transparent;
       color: var(--primary);
@@ -303,7 +313,6 @@
     }
     .btn-del:hover { background: var(--danger); color: white; }
 
-    /* Edit Candidate Modal */
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; width: 100%; height: 100%;
@@ -329,10 +338,7 @@
       align-items: center;
       margin-bottom: 1rem;
     }
-    .modal-header h2 {
-      font-size: 1.2rem;
-      color: var(--primary);
-    }
+    .modal-header h2 { font-size: 1.2rem; color: var(--primary); }
     .close-btn {
       background: none;
       border: none;
@@ -352,7 +358,6 @@
       margin-right: 0.5rem;
     }
 
-    /* Fixed Full-Width White Footer */
     .fixed-footer-left {
       position: fixed;
       bottom: 0;
@@ -366,11 +371,7 @@
       z-index: 100;
       box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
     }
-    .fixed-footer-left .footer-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.25;
-    }
+    .fixed-footer-left .footer-text { display: flex; flex-direction: column; line-height: 1.25; }
     .fixed-footer-left .line-1 {
       font-size: 11px;
       letter-spacing: 0.5px;
@@ -378,13 +379,21 @@
       text-transform: uppercase;
       color: #222222;
     }
-    .fixed-footer-left .line-2 {
-      font-size: 11px;
-      letter-spacing: 0.5px;
-      color: #666666;
+    .fixed-footer-left .line-2 { font-size: 11px; letter-spacing: 0.5px; color: #666666; }
+
+    /* PRINT LAYOUT FOR STUDENT ACCOUNTS */
+    @media print {
+      body * { visibility: hidden; }
+      #printArea, #printArea * { visibility: visible; }
+      #printArea {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
+      .no-print { display: none !important; }
     }
 
-    /* Mobile Responsive Layout Adjustments */
     @media (max-width: 768px) {
       #dashboardScreen { flex-direction: column; }
       aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
@@ -397,8 +406,8 @@
   <!-- LOGIN SECTION -->
   <div id="loginScreen">
     <div class="login-card">
-      <h2>SSLG Login</h2>
-      <p>Enter your admin&password given by the developer to manage the election .</p>
+      <h2>SSLG Portal Login</h2>
+      <p>Enter your credentials to manage the election portal.</p>
       <form id="loginForm">
         <div class="form-group">
           <label for="loginUser">Username</label>
@@ -416,12 +425,13 @@
 
   <!-- MAIN DASHBOARD SECTION -->
   <div id="dashboardScreen">
-    <aside>
+    <aside class="no-print">
       <div>
         <div class="brand">SSLG Adviser</div>
         <button class="nav-btn active" onclick="switchTab('settingsView', this)">Header Settings</button>
         <button class="nav-btn" onclick="switchTab('addView', this)">Add Candidate</button>
         <button class="nav-btn" onclick="switchTab('listView', this)">Manage Candidates</button>
+        <button class="nav-btn" onclick="switchTab('studentView', this)">Register Student</button>
       </div>
       <button class="btn-logout" onclick="logout()">Logout</button>
     </aside>
@@ -429,8 +439,7 @@
     <main>
       <!-- TAB 1: HEADER SETTINGS -->
       <section id="settingsView" class="view-panel active">
-        <h1>Edit Header & Title</h1>
-        
+        <h1>Header & Title Settings</h1>
         <div class="banner-preview-wrapper">
           <img src="header.png" alt="Header Banner (2172x661)" onerror="this.src='https://via.placeholder.com/2172x661?text=Place+header.png+in+Project+Folder';">
         </div>
@@ -503,6 +512,62 @@
           </table>
         </div>
       </section>
+
+      <!-- TAB 4: REGISTER STUDENT ACCOUNTS -->
+      <section id="studentView" class="view-panel">
+        <h1>Register Student Accounts</h1>
+        
+        <div class="card no-print">
+          <form id="studentRegForm">
+            <div class="form-group">
+              <label for="stuName">Student Full Name</label>
+              <input type="text" id="stuName" required placeholder="e.g. Maria Santos">
+            </div>
+            <div class="form-group">
+              <label for="stuLRN">Learner Reference Number (LRN)</label>
+              <input type="text" id="stuLRN" required placeholder="e.g. 123456789012" pattern="\d+" title="Please enter numbers only">
+            </div>
+            <div class="form-group">
+              <label for="stuEmail">Student Gmail Address</label>
+              <input type="email" id="stuEmail" required placeholder="e.g. student@gmail.com">
+            </div>
+            <button type="submit" class="btn-submit" id="btnRegisterStudent">Register & Send Credentials Email</button>
+            <div id="stuToast" class="toast">Student registered and login credentials emailed successfully!</div>
+          </form>
+        </div>
+
+        <!-- ACTION BUTTONS: PRINT & RESET ALL VOTES -->
+        <div style="display: flex; gap: 1rem; margin-bottom: 1rem;" class="no-print">
+          <button class="btn-print" onclick="window.print()">Print Registered Accounts</button>
+          <button class="btn-del" onclick="resetAllStudentVotes()" style="padding: 0.6rem 1.2rem; font-size: 0.9rem; font-weight: 600; margin-bottom: 0;">Reset All Student Votes</button>
+        </div>
+
+        <div id="printArea">
+          <h2 style="margin-bottom:1rem; color:var(--primary);">Registered Student Accounts Tally</h2>
+          
+          <!-- SEARCH BAR -->
+          <input type="text" id="studentSearch" class="search-box no-print" placeholder="🔍 Search student by name or LRN..." onkeyup="filterStudents()">
+
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Student Name</th>
+                  <th>LRN (Username)</th>
+                  <th>Email</th>
+                  <th>Generated Password</th>
+                  <th class="no-print">Voting Status</th>
+                  <th class="no-print">Action</th>
+                </tr>
+              </thead>
+              <tbody id="studentTableBody">
+                <tr><td colspan="6" style="text-align:center; color:#888;">No students registered.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -544,8 +609,8 @@
     </div>
   </div>
 
-  <!-- FIXED FULL-WIDTH WHITE FOOTER -->
-  <footer class="fixed-footer-left">
+  <!-- FIXED FOOTER -->
+  <footer class="fixed-footer-left no-print">
     <div class="footer-text">
       <span class="line-1">WEBSITE CREATED BY CRIZTIAN DAVE A. LAZARO</span>
       <span class="line-2">2026</span>
@@ -554,7 +619,14 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, set, push, onValue, remove, update } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, set, push, onValue, remove, update, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    // Initialize EmailJS with explicit credentials
+    const EMAILJS_PUBLIC_KEY = "bvNc8IJig8g-MAPqH"; 
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+
+    const EMAILJS_SERVICE_ID = "service_aa0k0h7"; 
+    const EMAILJS_TEMPLATE_ID = "sslg"; 
 
     const firebaseConfig = {
       apiKey: "AIzaSyCG8iQlK2LeiwUkmfzF4I-_20DnRW-33jk",
@@ -569,7 +641,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    // LOGIN AUTHENTICATION
     const AUTH_KEY = "adviser_logged_in";
     const loginForm = document.getElementById("loginForm");
     const loginScreen = document.getElementById("loginScreen");
@@ -607,7 +678,7 @@
 
     checkAuth();
 
-    // FIREBASE ADVISER LOGIC
+    /* CANDIDATE & SETTINGS LOGIC */
     const candidatesMap = {};
 
     const fileToBase64 = (file) => new Promise((resolve, reject) => {
@@ -705,6 +776,192 @@
       });
     });
 
+    /* STUDENT REGISTRATION & RESEND LOGIC */
+    function generateRandomPassword(length = 8) {
+      const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      let pass = "";
+      for (let i = 0; i < length; i++) {
+        pass += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return pass;
+    }
+
+    const studentRegForm = document.getElementById("studentRegForm");
+    const stuToast = document.getElementById("stuToast");
+    const btnRegisterStudent = document.getElementById("btnRegisterStudent");
+
+    studentRegForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btnRegisterStudent.disabled = true;
+      btnRegisterStudent.innerText = "Registering & Sending Email...";
+
+      const lrn = document.getElementById("stuLRN").value.trim();
+      const name = document.getElementById("stuName").value.trim();
+      const email = document.getElementById("stuEmail").value.trim();
+      const generatedPass = generateRandomPassword();
+
+      if (!email) {
+        alert("Please enter a valid student email address.");
+        btnRegisterStudent.disabled = false;
+        btnRegisterStudent.innerText = "Register & Send Credentials Email";
+        return;
+      }
+
+      try {
+        await set(ref(db, `students/${lrn}`), {
+          name: name,
+          lrn: lrn,
+          email: email,
+          stuEmail: email,
+          password: generatedPass,
+          hasVoted: false,
+          votedAt: "",
+          votesHistory: {}
+        });
+
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          to_name: name,
+          to_email: email,
+          email: email,
+          user_email: email,
+          reply_to: email,
+          lrn: lrn,
+          password: generatedPass
+        });
+
+        stuToast.style.display = "block";
+        studentRegForm.reset();
+        setTimeout(() => stuToast.style.display = "none", 4000);
+      } catch (err) {
+        console.error("EmailJS Error:", err);
+        const details = err?.text || err?.message || JSON.stringify(err);
+        alert("Account saved to Firebase, but email failed: " + details);
+      } finally {
+        btnRegisterStudent.disabled = false;
+        btnRegisterStudent.innerText = "Register & Send Credentials Email";
+      }
+    });
+
+    window.resendEmail = async function(lrn) {
+      try {
+        const snapshot = await get(ref(db, `students/${lrn}`));
+        if (!snapshot.exists()) {
+          alert(`Student record for LRN ${lrn} not found in database.`);
+          return;
+        }
+
+        const s = snapshot.val();
+        const recipientEmail = s.email || s.stuEmail || "";
+
+        if (!recipientEmail) {
+          alert(`Cannot resend email: No email address found for student ${s.name || lrn}. Please delete and re-register this student.`);
+          return;
+        }
+
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          to_name: s.name || "Student",
+          to_email: recipientEmail,
+          email: recipientEmail,
+          user_email: recipientEmail,
+          reply_to: recipientEmail,
+          lrn: s.lrn || lrn,
+          password: s.password || ""
+        });
+
+        alert(`Credentials successfully resent to ${recipientEmail}!`);
+      } catch (err) {
+        console.error("Resend Error:", err);
+        const details = err?.text || err?.message || JSON.stringify(err);
+        alert("Failed to resend email: " + details);
+      }
+    };
+
+    /* SEARCH FILTER FOR STUDENTS */
+    window.filterStudents = function() {
+      const query = document.getElementById("studentSearch").value.toLowerCase().trim();
+      const rows = document.querySelectorAll("#studentTableBody tr");
+
+      rows.forEach(row => {
+        const nameCell = row.cells[0]?.textContent.toLowerCase() || "";
+        const lrnCell = row.cells[1]?.textContent.toLowerCase() || "";
+        
+        if (nameCell.includes(query) || lrnCell.includes(query)) {
+          row.style.display = "";
+        } else {
+          row.style.display = "none";
+        }
+      });
+    };
+
+    const studentTableBody = document.getElementById("studentTableBody");
+    onValue(ref(db, "students"), (snapshot) => {
+      studentTableBody.innerHTML = "";
+      const data = snapshot.val();
+      if (!data) {
+        studentTableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#888;">No students registered.</td></tr>';
+        return;
+      }
+
+      Object.keys(data).forEach((lrn) => {
+        const s = data[lrn];
+        const studentEmail = s.email || s.stuEmail || "";
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><b>${escapeHtml(s.name)}</b></td>
+          <td>${escapeHtml(s.lrn)}</td>
+          <td>${escapeHtml(studentEmail)}</td>
+          <td><code style="background:#eee; padding:2px 6px; border-radius:4px; font-weight:bold;">${escapeHtml(s.password)}</code></td>
+          <td class="no-print">${s.hasVoted ? '<span style="color:var(--success); font-weight:bold;">Voted</span>' : '<span style="color:#888;">Pending</span>'}</td>
+          <td class="no-print">
+            <div class="action-btn-group">
+              <button class="btn-edit" onclick="resendEmail('${s.lrn}')">Resend Email</button>
+              <button class="btn-del" onclick="deleteStudent('${s.lrn}')">Remove</button>
+            </div>
+          </td>
+        `;
+        studentTableBody.appendChild(tr);
+      });
+
+      // Apply search filter if active when real-time updates trigger
+      filterStudents();
+    });
+
+    window.deleteStudent = function(lrn) {
+      if (confirm(`Are you sure you want to delete student account LRN: ${lrn}?`)) {
+        remove(ref(db, `students/${lrn}`));
+      }
+    };
+
+    /* RESET ALL STUDENT VOTES LOGIC */
+    window.resetAllStudentVotes = async function() {
+      const confirmMsg = "WARNING: Are you sure you want to reset ALL student voting statuses?\n\nThis will allow all registered students to vote again. (Note: This does not reset candidate tallies to zero).";
+      
+      if (confirm(confirmMsg)) {
+        try {
+          const snapshot = await get(ref(db, "students"));
+          if (snapshot.exists()) {
+            const students = snapshot.val();
+            const updates = {};
+            
+            Object.keys(students).forEach((lrn) => {
+              updates[`students/${lrn}/hasVoted`] = false;
+              updates[`students/${lrn}/votedAt`] = "";
+              updates[`students/${lrn}/votesHistory`] = null;
+            });
+            
+            await update(ref(db), updates);
+            alert("Success! All student accounts have been reset and can now vote again.");
+          } else {
+            alert("No registered students found.");
+          }
+        } catch (err) {
+          alert("Failed to reset students: " + err.message);
+        }
+      }
+    };
+
+    /* EDIT & TAB LOGIC */
     const editModal = document.getElementById("editModal");
     const editForm = document.getElementById("editForm");
 
