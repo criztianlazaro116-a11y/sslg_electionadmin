@@ -209,18 +209,18 @@
       color: var(--text-muted);
       margin-bottom: 0.4rem;
     }
-    .form-group input, .form-group select {
+    .form-group input, .form-group select, .form-group textarea {
       width: 100%;
       padding: 0.6rem 0.8rem;
       border: 1px solid var(--border);
       border-radius: 6px;
       font-size: 0.95rem;
       outline: none;
+      font-family: inherit;
       transition: border-color 0.15s ease;
     }
-    .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); }
 
-    /* SEARCH BAR STYLING */
     .search-box {
       width: 100%;
       padding: 0.65rem 0.8rem;
@@ -358,6 +358,114 @@
       margin-right: 0.5rem;
     }
 
+    /* PLAIN GLASSMORPHISM MODAL DESIGN */
+    .glass-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .glass-overlay.active { display: flex; }
+
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+      border-radius: 16px;
+      padding: 2.25rem 2rem;
+      width: 90%;
+      max-width: 420px;
+      text-align: left;
+      transform: scale(0.95);
+      animation: scaleUp 0.2s ease-out forwards;
+    }
+
+    .glass-modal h3 {
+      font-size: 1.25rem;
+      color: #0f172a;
+      margin-bottom: 0.75rem;
+      font-weight: 700;
+    }
+
+    .glass-modal p {
+      font-size: 0.9rem;
+      color: #475569;
+      line-height: 1.5;
+      margin-bottom: 1.75rem;
+    }
+
+    .glass-btn-group {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: flex-end;
+    }
+
+    .btn-glass-cancel {
+      background: rgba(241, 245, 249, 0.8);
+      border: 1px solid rgba(203, 213, 225, 0.6);
+      color: #334155;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-glass-cancel:hover { background: rgba(226, 232, 240, 0.9); }
+
+    .btn-glass-confirm {
+      background: rgba(239, 68, 68, 0.9);
+      border: 1px solid rgba(239, 68, 68, 1);
+      color: #ffffff;
+      padding: 0.65rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+      transition: all 0.2s ease;
+    }
+    .btn-glass-confirm:hover { background: #dc2626; }
+
+    /* PLAIN GLASS SUCCESS TOAST */
+    .glass-toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      border-radius: 12px;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      color: #0f172a;
+      font-size: 0.9rem;
+      font-weight: 600;
+      z-index: 3000;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+    }
+    .glass-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes scaleUp { from { transform: scale(0.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
     .fixed-footer-left {
       position: fixed;
       bottom: 0;
@@ -381,16 +489,10 @@
     }
     .fixed-footer-left .line-2 { font-size: 11px; letter-spacing: 0.5px; color: #666666; }
 
-    /* PRINT LAYOUT FOR STUDENT ACCOUNTS */
     @media print {
       body * { visibility: hidden; }
       #printArea, #printArea * { visibility: visible; }
-      #printArea {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: 100%;
-      }
+      #printArea { position: absolute; left: 0; top: 0; width: 100%; }
       .no-print { display: none !important; }
     }
 
@@ -429,6 +531,7 @@
       <div>
         <div class="brand">SSLG Adviser</div>
         <button class="nav-btn active" onclick="switchTab('settingsView', this)">Header Settings</button>
+        <button class="nav-btn" onclick="switchTab('newsView', this)">Publish News</button>
         <button class="nav-btn" onclick="switchTab('addView', this)">Add Candidate</button>
         <button class="nav-btn" onclick="switchTab('listView', this)">Manage Candidates</button>
         <button class="nav-btn" onclick="switchTab('studentView', this)">Register Student</button>
@@ -460,7 +563,51 @@
         </div>
       </section>
 
-      <!-- TAB 2: ADD CANDIDATE -->
+      <!-- TAB 2: PUBLISH NEWS -->
+      <section id="newsView" class="view-panel">
+        <h1>Publish News Announcement</h1>
+        <div class="card">
+          <form id="newsForm">
+            <div class="form-group">
+              <label for="newsTitle">News Title</label>
+              <input type="text" id="newsTitle" required placeholder="e.g. Election Guidelines & Voting Period Extended">
+            </div>
+            <div class="form-group">
+              <label for="newsDate">Publish Date</label>
+              <input type="date" id="newsDate" required>
+            </div>
+            <div class="form-group">
+              <label for="newsContent">News Content / Announcement Text</label>
+              <textarea id="newsContent" rows="5" required placeholder="Write news announcement text here..."></textarea>
+            </div>
+            <div class="form-group">
+              <label for="newsPhotoFile">Upload News Image (Optional)</label>
+              <input type="file" id="newsPhotoFile" accept="image/*">
+            </div>
+            <button type="submit" class="btn-submit">Publish News</button>
+            <div id="newsToast" class="toast">News published successfully!</div>
+          </form>
+        </div>
+
+        <h2 style="font-size:1.1rem; color:var(--primary); margin-bottom:1rem;">Published News History</h2>
+        <div style="overflow-x: auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Title</th>
+                <th>Image</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="newsTableBody">
+              <tr><td colspan="4" style="text-align:center; color:#888;">Loading news...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: ADD CANDIDATE -->
       <section id="addView" class="view-panel">
         <h1>Add Candidate</h1>
         <div class="card">
@@ -491,7 +638,7 @@
         </div>
       </section>
 
-      <!-- TAB 3: CANDIDATES LIST -->
+      <!-- TAB 4: CANDIDATES LIST -->
       <section id="listView" class="view-panel">
         <h1>Candidates & Live Votes</h1>
         <div style="overflow-x: auto;">
@@ -513,7 +660,7 @@
         </div>
       </section>
 
-      <!-- TAB 4: REGISTER STUDENT ACCOUNTS -->
+      <!-- TAB 5: REGISTER STUDENT ACCOUNTS -->
       <section id="studentView" class="view-panel">
         <h1>Register Student Accounts</h1>
         
@@ -536,17 +683,15 @@
           </form>
         </div>
 
-        <!-- ACTION BUTTONS: PRINT & RESET ALL VOTES -->
         <div style="display: flex; gap: 1rem; margin-bottom: 1rem;" class="no-print">
           <button class="btn-print" onclick="window.print()">Print Registered Accounts</button>
-          <button class="btn-del" onclick="resetAllStudentVotes()" style="padding: 0.6rem 1.2rem; font-size: 0.9rem; font-weight: 600; margin-bottom: 0;">Reset All Student Votes</button>
+          <button class="btn-del" onclick="triggerResetAllVotesModal()" style="padding: 0.6rem 1.2rem; font-size: 0.9rem; font-weight: 600; margin-bottom: 0;">Reset All Student Votes</button>
         </div>
 
         <div id="printArea">
           <h2 style="margin-bottom:1rem; color:var(--primary);">Registered Student Accounts Tally</h2>
           
-          <!-- SEARCH BAR -->
-          <input type="text" id="studentSearch" class="search-box no-print" placeholder="🔍 Search student by name or LRN..." onkeyup="filterStudents()">
+          <input type="text" id="studentSearch" class="search-box no-print" placeholder="Search student by name or LRN..." onkeyup="filterStudents()">
 
           <div style="overflow-x: auto;">
             <table>
@@ -609,6 +754,23 @@
     </div>
   </div>
 
+  <!-- PLAIN GLASS CONFIRMATION MODAL -->
+  <div id="glassConfirmModal" class="glass-overlay">
+    <div class="glass-modal">
+      <h3 id="glassModalTitle">Confirm Action</h3>
+      <p id="glassModalText">Are you sure you want to perform this action?</p>
+      <div class="glass-btn-group">
+        <button class="btn-glass-cancel" onclick="closeGlassModal()">Cancel</button>
+        <button class="btn-glass-confirm" id="btnGlassConfirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PLAIN GLASS SUCCESS TOAST -->
+  <div id="glassSuccessToast" class="glass-toast">
+    <span id="glassToastMessage">Action completed successfully.</span>
+  </div>
+
   <!-- FIXED FOOTER -->
   <footer class="fixed-footer-left no-print">
     <div class="footer-text">
@@ -621,7 +783,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, set, push, onValue, remove, update, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-    // Initialize EmailJS with explicit credentials
+    // Initialize EmailJS
     const EMAILJS_PUBLIC_KEY = "bvNc8IJig8g-MAPqH"; 
     emailjs.init(EMAILJS_PUBLIC_KEY);
 
@@ -646,6 +808,9 @@
     const loginScreen = document.getElementById("loginScreen");
     const dashboardScreen = document.getElementById("dashboardScreen");
     const loginError = document.getElementById("loginError");
+
+    // Set today's default date for News form
+    document.getElementById("newsDate").valueAsDate = new Date();
 
     function checkAuth() {
       if (sessionStorage.getItem(AUTH_KEY) === "true") {
@@ -711,6 +876,77 @@
         setTimeout(() => settingsToast.style.display = "none", 3000);
       });
     });
+
+    /* NEWS PUBLISHING LOGIC */
+    const newsForm = document.getElementById("newsForm");
+    const newsToast = document.getElementById("newsToast");
+
+    newsForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fileInput = document.getElementById("newsPhotoFile");
+      let photoBase64 = "";
+
+      if (fileInput.files && fileInput.files[0]) {
+        try {
+          photoBase64 = await fileToBase64(fileInput.files[0]);
+        } catch (err) {
+          alert("Error reading news image file.");
+          return;
+        }
+      }
+
+      const newNewsRef = push(ref(db, "news"));
+      set(newNewsRef, {
+        title: document.getElementById("newsTitle").value.trim(),
+        date: document.getElementById("newsDate").value,
+        content: document.getElementById("newsContent").value.trim(),
+        photo: photoBase64,
+        timestamp: Date.now()
+      }).then(() => {
+        newsToast.style.display = "block";
+        newsForm.reset();
+        document.getElementById("newsDate").valueAsDate = new Date();
+        setTimeout(() => newsToast.style.display = "none", 3000);
+      });
+    });
+
+    const newsTableBody = document.getElementById("newsTableBody");
+    onValue(ref(db, "news"), (snapshot) => {
+      newsTableBody.innerHTML = "";
+      const data = snapshot.val();
+      if (!data) {
+        newsTableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#888;">No news announcements published yet.</td></tr>';
+        return;
+      }
+
+      Object.keys(data).reverse().forEach((id) => {
+        const item = data[id];
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><b>${escapeHtml(item.date)}</b></td>
+          <td><b>${escapeHtml(item.title)}</b></td>
+          <td>${item.photo ? `<img src="${item.photo}" class="avatar-sm">` : '<span style="color:#aaa;">None</span>'}</td>
+          <td>
+            <button class="btn-del" onclick="deleteNews('${id}')">Delete</button>
+          </td>
+        `;
+        newsTableBody.appendChild(tr);
+      });
+    });
+
+    window.deleteNews = function(id) {
+      openGlassModal(
+        "Delete News Announcement",
+        "Are you sure you want to delete this news announcement?",
+        "Delete",
+        () => {
+          remove(ref(db, `news/${id}`)).then(() => {
+            closeGlassModal();
+            showGlassToast("News announcement deleted.");
+          });
+        }
+      );
+    };
 
     const candForm = document.getElementById("candForm");
     const addToast = document.getElementById("addToast");
@@ -868,7 +1104,7 @@
           password: s.password || ""
         });
 
-        alert(`Credentials successfully resent to ${recipientEmail}!`);
+        showGlassToast("Credentials successfully resent!");
       } catch (err) {
         console.error("Resend Error:", err);
         const details = err?.text || err?.message || JSON.stringify(err);
@@ -916,49 +1152,92 @@
           <td class="no-print">
             <div class="action-btn-group">
               <button class="btn-edit" onclick="resendEmail('${s.lrn}')">Resend Email</button>
-              <button class="btn-del" onclick="deleteStudent('${s.lrn}')">Remove</button>
+              <button class="btn-del" onclick="deleteStudent('${s.lrn}', '${escapeHtml(s.name)}')">Remove</button>
             </div>
           </td>
         `;
         studentTableBody.appendChild(tr);
       });
 
-      // Apply search filter if active when real-time updates trigger
       filterStudents();
     });
 
-    window.deleteStudent = function(lrn) {
-      if (confirm(`Are you sure you want to delete student account LRN: ${lrn}?`)) {
-        remove(ref(db, `students/${lrn}`));
-      }
+    /* REUSABLE PLAIN GLASS MODAL HANDLERS */
+    let onConfirmAction = null;
+
+    window.openGlassModal = function(title, text, confirmBtnText, actionFn) {
+      document.getElementById("glassModalTitle").innerText = title;
+      document.getElementById("glassModalText").innerHTML = text;
+      document.getElementById("btnGlassConfirm").innerText = confirmBtnText;
+      onConfirmAction = actionFn;
+      document.getElementById("glassConfirmModal").classList.add("active");
     };
 
-    /* RESET ALL STUDENT VOTES LOGIC */
-    window.resetAllStudentVotes = async function() {
-      const confirmMsg = "WARNING: Are you sure you want to reset ALL student voting statuses?\n\nThis will allow all registered students to vote again. (Note: This does not reset candidate tallies to zero).";
-      
-      if (confirm(confirmMsg)) {
-        try {
-          const snapshot = await get(ref(db, "students"));
-          if (snapshot.exists()) {
-            const students = snapshot.val();
-            const updates = {};
-            
-            Object.keys(students).forEach((lrn) => {
-              updates[`students/${lrn}/hasVoted`] = false;
-              updates[`students/${lrn}/votedAt`] = "";
-              updates[`students/${lrn}/votesHistory`] = null;
-            });
-            
-            await update(ref(db), updates);
-            alert("Success! All student accounts have been reset and can now vote again.");
-          } else {
-            alert("No registered students found.");
-          }
-        } catch (err) {
-          alert("Failed to reset students: " + err.message);
-        }
+    window.closeGlassModal = function() {
+      onConfirmAction = null;
+      document.getElementById("glassConfirmModal").classList.remove("active");
+    };
+
+    document.getElementById("btnGlassConfirm").addEventListener("click", () => {
+      if (onConfirmAction) {
+        onConfirmAction();
       }
+    });
+
+    function showGlassToast(msg) {
+      const toast = document.getElementById("glassSuccessToast");
+      document.getElementById("glassToastMessage").innerText = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3500);
+    }
+
+    /* DELETE STUDENT USING PLAIN GLASS MODAL */
+    window.deleteStudent = function(lrn, name) {
+      openGlassModal(
+        "Delete Student Account",
+        `Are you sure you want to delete the account for <b>${name || 'LRN ' + lrn}</b>? This action cannot be undone.`,
+        "Delete Account",
+        () => {
+          remove(ref(db, `students/${lrn}`)).then(() => {
+            closeGlassModal();
+            showGlassToast("Student account deleted successfully.");
+          });
+        }
+      );
+    };
+
+    /* RESET ALL STUDENT VOTES USING PLAIN GLASS MODAL */
+    window.triggerResetAllVotesModal = function() {
+      openGlassModal(
+        "Reset All Student Votes",
+        "<b>WARNING:</b> Are you sure you want to reset ALL student voting statuses?<br><br>This will allow all registered students to vote again. <i>(Note: This does not reset candidate tallies to zero).</i>",
+        "Reset Votes",
+        async () => {
+          try {
+            const snapshot = await get(ref(db, "students"));
+            if (snapshot.exists()) {
+              const students = snapshot.val();
+              const updates = {};
+              
+              Object.keys(students).forEach((lrn) => {
+                updates[`students/${lrn}/hasVoted`] = false;
+                updates[`students/${lrn}/votedAt`] = "";
+                updates[`students/${lrn}/votesHistory`] = null;
+              });
+              
+              await update(ref(db), updates);
+              closeGlassModal();
+              showGlassToast("All student voting statuses have been reset.");
+            } else {
+              closeGlassModal();
+              alert("No registered students found.");
+            }
+          } catch (err) {
+            closeGlassModal();
+            alert("Failed to reset students: " + err.message);
+          }
+        }
+      );
     };
 
     /* EDIT & TAB LOGIC */
@@ -1013,9 +1292,17 @@
     });
 
     window.deleteCand = function(id) {
-      if (confirm("Are you sure you want to remove this candidate?")) {
-        remove(ref(db, `candidates/${id}`));
-      }
+      openGlassModal(
+        "Remove Candidate",
+        "Are you sure you want to remove this candidate?",
+        "Remove",
+        () => {
+          remove(ref(db, `candidates/${id}`)).then(() => {
+            closeGlassModal();
+            showGlassToast("Candidate removed successfully.");
+          });
+        }
+      );
     };
 
     window.switchTab = function(tabId, btn) {
